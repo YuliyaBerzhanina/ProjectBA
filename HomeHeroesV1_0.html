@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeHeroes — Семейный таск-менеджер</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== СТИЛИ (полностью сохранены) ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #e8edf2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Nunito', 'Inter', sans-serif;
+            padding: 20px;
+        }
+        .phone-frame {
+            max-width: 420px;
+            width: 100%;
+            height: 780px;
+            background: #ffffff;
+            border-radius: 48px;
+            box-shadow: 0 30px 80px rgba(43, 79, 96, 0.3);
+            border: 2px solid #FFD166;
+            padding: 24px 20px 28px;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: 0.3s;
+            scroll-behavior: smooth;
+        }
+        .phone-frame::-webkit-scrollbar { width: 4px; }
+        .phone-frame::-webkit-scrollbar-track { background: #f0f4f8; border-radius: 10px; }
+        .phone-frame::-webkit-scrollbar-thumb { background: #FF9F4A; border-radius: 10px; }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .app-header .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #2B4F60;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .app-header .logo .pixel-icon { font-size: 28px; }
+        .app-header .parent-btn {
+            background: #2B4F60;
+            color: #fff;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .app-header .parent-btn:hover { background: #1a3644; transform: scale(1.02); }
+        .app-header .parent-btn.active { background: #FF9F4A; box-shadow: 0 4px 12px rgba(255,159,74,0.3); }
+        .app-header .back-btn {
+            background: #f0f4f8;
+            color: #2B4F60;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        .app-header .back-btn:hover { background: #e2e9f0; }
+        .app-header .back-btn.visible { display: flex; }
+
+        .tab-nav {
+            display: none;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: #f0f4f8;
+            padding: 4px;
+            border-radius: 40px;
+        }
+        .tab-nav.visible { display: flex; }
+        .tab-nav button {
+            flex: 1;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 32px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: transparent;
+            color: #4a6a7a;
+        }
+        .tab-nav button.active { background: #2B4F60; color: #fff; box-shadow: 0 4px 12px rgba(43,79,96,0.2); }
+        .tab-nav button:hover:not(.active) { background: #e2e9f0; }
+
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0 16px;
+        }
+        .profile-btn {
+            background: #fafcfe;
+            border: 3px solid #e2e9f0;
+            border-radius: 24px;
+            padding: 20px 12px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Nunito', sans-serif;
+        }
+        .profile-btn:hover { border-color: #FF9F4A; transform: translateY(-4px); box-shadow: 0 8px 24px rgba(255,159,74,0.2); }
+        .profile-btn .avatar { font-size: 48px; display: block; margin-bottom: 8px; }
+        .profile-btn .name { font-weight: 700; font-size: 14px; color: #2B4F60; }
+        .profile-btn .level { font-size: 12px; color: #FF9F4A; font-weight: 700; }
+        .profile-btn .balance-small { font-size: 12px; color: #7f8c8d; margin-top: 4px; }
+        .profile-btn.active-profile { border-color: #FFD166; background: #FFF8F0; box-shadow: 0 4px 16px rgba(255,159,74,0.15); }
+
+        .parent-child-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .parent-child-item {
+            background: #fafcfe;
+            border: 2px solid #e2e9f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .parent-child-item:hover { border-color: #FF9F4A; background: #fff8f0; }
+        .parent-child-item .avatar { font-size: 32px; }
+        .parent-child-item .info { flex: 1; }
+        .parent-child-item .info .name { font-weight: 700; color: #2B4F60; }
+        .parent-child-item .info .details { font-size: 13px; color: #7f8c8d; }
+        .parent-child-item .info .details span { color: #FF9F4A; font-weight: 700; }
+
+        .child-detail-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .child-detail-view.active { display: block; }
+        .child-detail-view .back-to-list {
+            background: none;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: #FF9F4A;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .child-detail-view .back-to-list:hover { opacity: 0.7; }
+
+        .child-detail-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            background: #f0f4f8;
+            padding: 4px;
+            border-radius: 40px;
+        }
+        .child-detail-tabs button {
+            flex: 1;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 32px;
+            cursor: pointer;
+            transition: 0.3s;
+            background: transparent;
+            color: #4a6a7a;
+        }
+        .child-detail-tabs button.active { background: #2B4F60; color: #fff; }
+        .child-detail-tabs button:hover:not(.active) { background: #e2e9f0; }
+
+        .child-detail-content {
+            max-height: 340px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .child-detail-content::-webkit-scrollbar { width: 4px; }
+        .child-detail-content::-webkit-scrollbar-track { background: #f0f4f8; border-radius: 10px; }
+        .child-detail-content::-webkit-scrollbar-thumb { background: #FF9F4A; border-radius: 10px; }
+
+        .child-detail-item {
+            background: #fafcfe;
+            border: 2px solid #e2e9f0;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .child-detail-item .info { flex: 1; }
+        .child-detail-item .info .title { font-weight: 700; font-size: 14px; color: #2B4F60; }
+        .child-detail-item .info .sub { font-size: 13px; color: #7f8c8d; }
+        .child-detail-item .delete-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .child-detail-item .delete-btn:hover { background: #fee9e7; }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            flex: 1;
+            min-width: 120px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .action-btn.primary { background: #FF9F4A; color: #fff; box-shadow: 0 4px 12px rgba(255,159,74,0.3); }
+        .action-btn.primary:hover { background: #f08c34; transform: scale(1.02); }
+        .action-btn.secondary { background: #f0f4f8; color: #2B4F60; }
+        .action-btn.secondary:hover { background: #e2e9f0; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(43,79,96,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff;
+            max-width: 440px;
+            width: 100%;
+            border-radius: 40px;
+            border: 2px solid #FFD166;
+            padding: 28px 24px 24px;
+            box-shadow: 0 20px 60px rgba(43,79,96,0.3);
+            animation: modalIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        @keyframes modalIn { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } }
+        .modal-box .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-box .modal-header h2 { font-size: 22px; font-weight: 800; color: #2B4F60; }
+        .modal-box .modal-header .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #2B4F60;
+            opacity: 0.5;
+            transition: 0.2s;
+        }
+        .modal-box .modal-header .close-modal:hover { opacity: 1; }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .form-group label { font-weight: 700; font-size: 14px; color: #2B4F60; }
+        .form-group label .required { color: #e74c3c; }
+        .form-group .hint { font-weight: 400; color: #7f8c8d; font-size: 12px; }
+        .form-control {
+            font-family: 'Nunito', sans-serif;
+            padding: 12px 16px;
+            border: 2px solid #e2e9f0;
+            border-radius: 16px;
+            font-size: 15px;
+            transition: 0.2s;
+            background: #fafcfe;
+            width: 100%;
+        }
+        .form-control:focus { border-color: #FF9F4A; outline: none; box-shadow: 0 0 0 4px rgba(255,159,74,0.15); }
+        .modal-box .btn-primary {
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: #FF9F4A;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255,159,74,0.3);
+            transition: 0.2s;
+        }
+        .modal-box .btn-primary:hover { background: #f08c34; transform: scale(1.01); }
+        .modal-box .btn-secondary {
+            width: 100%;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: #f0f4f8;
+            color: #2B4F60;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        .modal-box .btn-secondary:hover { background: #e2e9f0; }
+        .weekday-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .weekday-group label {
+            font-weight: 400;
+            font-size: 13px;
+            background: #f0f4f8;
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2B4F60;
+        }
+        .weekday-group input[type="checkbox"] { display: none; }
+        .weekday-group input[type="checkbox"]:checked + label {
+            background: #FFD166;
+            border-color: #FF9F4A;
+            font-weight: 700;
+        }
+
+        .toast {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2B4F60;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            z-index: 9999;
+            box-shadow: 0 8px 30px rgba(43,79,96,0.3);
+            animation: toastIn 0.4s ease;
+            white-space: nowrap;
+        }
+        .toast.show { display: block; }
+        @keyframes toastIn { from { opacity:0; transform:translateX(-50%) translateY(20px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+
+        .coin-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+        .coin-rain.active { display: block; }
+        .coin-rain .coin {
+            position: absolute;
+            font-size: 36px;
+            animation: fall linear forwards;
+            opacity: 0.9;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        .gift-animation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .gift-animation.active { display: flex; }
+        .gift-animation .gift-box { font-size: 120px; animation: giftPop 1.2s ease forwards; }
+        @keyframes giftPop {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            30% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+            50% { transform: scale(0.9) rotate(-3deg); }
+            70% { transform: scale(1.1) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @media (max-width: 450px) {
+            .phone-frame {
+                height: 100vh;
+                border-radius: 0;
+                padding: 16px 14px 20px;
+                max-width: 100%;
+                border: none;
+                box-shadow: none;
+                overflow-y: auto;
+            }
+            .profile-grid { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+            .profile-btn .avatar { font-size: 36px; }
+            .profile-btn .name { font-size: 12px; }
+            .tab-nav button { font-size: 12px; padding: 8px 6px; }
+            .action-row { flex-direction: column; }
+            .toast { font-size: 14px; padding: 12px 20px; white-space: normal; max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+    <div class="app-header">
+        <div class="logo">
+            <span class="pixel-icon">🏠</span> HomeHeroes
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button class="back-btn" id="backToProfilesBtn">← Назад</button>
+            <button class="parent-btn" id="parentModeBtn">👤 Родитель</button>
+        </div>
+    </div>
+
+    <div class="tab-nav" id="tabNav">
+        <button class="active" data-tab="tasks">📋 Задачи</button>
+        <button data-tab="rewards">🎁 Награды</button>
+    </div>
+
+    <div class="screen active" id="screenProfile">
+        <p style="color:#4a6a7a; font-weight:600; margin-bottom:12px; font-size:14px;">
+            👋 Выбери свой профиль
+        </p>
+        <div class="profile-grid" id="profileGrid"></div>
+        <div style="margin-top:12px; padding:12px; background:#f0f8ff; border-radius:16px; border:2px dashed #FFD166; text-align:center; font-size:13px; color:#4a6a7a;">
+            ⚡ Нажми на свой аватар, чтобы войти
+        </div>
+    </div>
+
+    <div class="screen" id="screenTasks">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span style="font-weight:700; color:#2B4F60; font-size:16px;" id="childNameTasks">📋 Мои задачи</span>
+            <span style="font-weight:700; color:#FF9F4A; font-size:16px;">🪙 <span id="childBalanceTasks">0</span></span>
+        </div>
+        <div id="childTaskList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="margin-top:12px; text-align:center; font-size:13px; color:#b0c4d0;" id="childTaskEmpty">Нет активных задач 🎉</div>
+    </div>
+
+    <div class="screen" id="screenRewards">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span style="font-weight:700; color:#2B4F60; font-size:16px;" id="childNameRewards">🎁 Мои награды</span>
+            <span style="font-weight:700; color:#FF9F4A; font-size:16px;">🪙 <span id="childBalanceRewards">0</span></span>
+        </div>
+        <div id="childRewardGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>
+        <div style="margin-top:12px; text-align:center; font-size:13px; color:#b0c4d0;" id="childRewardEmpty">Нет доступных наград 🎁</div>
+    </div>
+</div>
+
+<!-- ===== МОДАЛЬНЫЕ ОКНА ===== -->
+
+<div class="modal-overlay" id="parentModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>👤 Родительский профиль</h2>
+            <button class="close-modal" data-close="parentModal">✕</button>
+        </div>
+
+        <div id="parentMainView">
+            <div style="font-weight:700; color:#2B4F60; margin-bottom:8px;">👶 Дети</div>
+            <div class="parent-child-list" id="parentChildList"></div>
+
+            <div class="action-row">
+                <button class="action-btn secondary" id="parentAddTaskBtn">📋 Создать задачу</button>
+                <button class="action-btn secondary" id="parentAddRewardBtn">🎁 Создать награду</button>
+            </div>
+
+            <div class="action-row">
+                <button class="action-btn primary" id="parentAddChildBtn">➕ Добавить ребёнка</button>
+            </div>
+            <button class="action-btn secondary" style="width:100%; margin-top:10px;" id="parentCloseBtn">✅ Закрыть</button>
+        </div>
+
+        <div class="child-detail-view" id="childDetailView">
+            <button class="back-to-list" id="backToParentList">← Назад к списку</button>
+            <div class="child-detail-tabs" id="childDetailTabs">
+                <button class="active" data-detailtab="tasks">📋 Задачи</button>
+                <button data-detailtab="rewards">🎁 Награды</button>
+            </div>
+            <div class="child-detail-content" id="childDetailContent"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="addChildModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>👶 Добавить ребёнка</h2>
+            <button class="close-modal" data-close="addChildModal">✕</button>
+        </div>
+        <form id="addChildForm">
+            <div class="form-group">
+                <label>Имя <span class="required">*</span></label>
+                <input type="text" class="form-control" id="childName" placeholder="Введите имя ребёнка" required>
+            </div>
+            <div class="form-group">
+                <label>Аватар (эмодзи) <span class="required">*</span></label>
+                <input type="text" class="form-control" id="childAvatar" placeholder="👧" value="👧" required>
+            </div>
+            <button type="submit" class="btn-primary">✨ Добавить</button>
+            <button type="button" class="btn-secondary close-modal" data-close="addChildModal">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка: создание задачи (кнопка "Отмена" ИСПРАВЛЕНА) -->
+<div class="modal-overlay" id="taskModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>📋 Создать задачу</h2>
+            <button class="close-modal" data-close="taskModal">✕</button>
+        </div>
+        <form id="taskForm">
+            <div class="form-group">
+                <label>Название <span class="required">*</span></label>
+                <input type="text" class="form-control" id="taskTitle" placeholder="Например: Убрать игрушки" required>
+            </div>
+            <div class="form-group">
+                <label>Описание <span class="hint">(необязательно)</span></label>
+                <input type="text" class="form-control" id="taskDesc" placeholder="Подробности...">
+            </div>
+            <div class="form-group">
+                <label>Тип задачи <span class="required">*</span></label>
+                <select class="form-control" id="taskType">
+                    <option value="one-time">🔹 Разовая</option>
+                    <option value="weekly">🔸 Повтор (каждую неделю)</option>
+                </select>
+            </div>
+            <div class="form-group" id="taskWeekdayGroup">
+                <label>Дни недели <span class="required">*</span> <span class="hint">(для повтора)</span></label>
+                <div class="weekday-group">
+                    <input type="checkbox" id="twd1" value="1"><label for="twd1">Пн</label>
+                    <input type="checkbox" id="twd2" value="2"><label for="twd2">Вт</label>
+                    <input type="checkbox" id="twd3" value="3"><label for="twd3">Ср</label>
+                    <input type="checkbox" id="twd4" value="4"><label for="twd4">Чт</label>
+                    <input type="checkbox" id="twd5" value="5"><label for="twd5">Пт</label>
+                    <input type="checkbox" id="twd6" value="6"><label for="twd6">Сб</label>
+                    <input type="checkbox" id="twd7" value="7"><label for="twd7">Вс</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🪙 Монеты <span class="hint">(по умолчанию 0)</span></label>
+                <input type="number" class="form-control" id="taskCoins" value="0" min="0">
+            </div>
+            <div class="form-group">
+                <label>🧒 Ребёнок <span class="required">*</span></label>
+                <select class="form-control" id="taskChild" multiple size="2"></select>
+                <span class="hint">Удерживайте Ctrl (Cmd) для выбора нескольких</span>
+            </div>
+            <button type="submit" class="btn-primary">✨ Сохранить задачу</button>
+            <button type="button" class="btn-secondary close-modal" data-close="taskModal">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка: создание награды (кнопка "Отмена" ИСПРАВЛЕНА) -->
+<div class="modal-overlay" id="rewardModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>🎁 Создать награду</h2>
+            <button class="close-modal" data-close="rewardModal">✕</button>
+        </div>
+        <form id="rewardForm">
+            <div class="form-group">
+                <label>Название <span class="required">*</span></label>
+                <input type="text" class="form-control" id="rewardTitle" placeholder="Например: Поход в кино" required>
+            </div>
+            <div class="form-group">
+                <label>Иконка <span class="hint">(эмодзи)</span></label>
+                <input type="text" class="form-control" id="rewardIcon" placeholder="🎬" value="🎁">
+            </div>
+            <div class="form-group">
+                <label>Описание <span class="hint">(необязательно)</span></label>
+                <input type="text" class="form-control" id="rewardDesc" placeholder="Опишите награду...">
+            </div>
+            <div class="form-group">
+                <label>🪙 Цена <span class="required">*</span></label>
+                <input type="number" class="form-control" id="rewardPrice" placeholder="100" min="1" required>
+            </div>
+            <div class="form-group">
+                <label>🧒 Ребёнок <span class="required">*</span></label>
+                <select class="form-control" id="rewardChild" multiple size="2"></select>
+                <span class="hint">Удерживайте Ctrl (Cmd) для выбора нескольких</span>
+            </div>
+            <button type="submit" class="btn-primary">✨ Сохранить награду</button>
+            <button type="button" class="btn-secondary close-modal" data-close="rewardModal">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="taskCardModal">
+    <div class="modal-box" style="max-width:400px;">
+        <div class="modal-header">
+            <h2>📋 Задача</h2>
+            <button class="close-modal" data-close="taskCardModal">✕</button>
+        </div>
+        <div style="text-align:center; font-size:64px; margin:8px 0;" id="taskCardIcon">🧸</div>
+        <div style="font-size:22px; font-weight:800; color:#2B4F60; text-align:center;" id="taskCardTitle">Задача</div>
+        <div style="font-size:15px; color:#4a6a7a; text-align:center; margin:8px 0 16px;" id="taskCardDesc">Описание</div>
+        <div style="background:#FFF3E0; padding:14px 20px; border-radius:20px; border:2px solid #FFD166; display:flex; justify-content:space-between; margin-bottom:16px;">
+            <span style="font-weight:700; color:#2B4F60;">🪙 Награда</span>
+            <span style="font-size:22px; font-weight:800; color:#FF9F4A;" id="taskCardCoins">+0</span>
+        </div>
+        <button class="btn-primary" id="taskCardCompleteBtn">✅ Выполнить!</button>
+        <button class="btn-secondary close-modal" data-close="taskCardModal">Закрыть</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="rewardCardModal">
+    <div class="modal-box" style="max-width:400px;">
+        <div class="modal-header">
+            <h2>🎁 Награда</h2>
+            <button class="close-modal" data-close="rewardCardModal">✕</button>
+        </div>
+        <div style="text-align:center; font-size:64px; margin:8px 0;" id="rewardCardIcon">🎮</div>
+        <div style="font-size:22px; font-weight:800; color:#2B4F60; text-align:center;" id="rewardCardName">Награда</div>
+        <div style="font-size:15px; color:#4a6a7a; text-align:center; margin:8px 0 16px;" id="rewardCardDesc">Описание</div>
+        <div style="background:#FFF3E0; padding:14px 20px; border-radius:20px; border:2px solid #FFD166; display:flex; justify-content:space-between; margin-bottom:16px;">
+            <span style="font-weight:700; color:#2B4F60;">🪙 Цена</span>
+            <span style="font-size:22px; font-weight:800; color:#FF9F4A;" id="rewardCardPrice">0</span>
+        </div>
+        <button class="btn-primary" id="rewardCardBuyBtn">🛒 Приобрести</button>
+        <button class="btn-secondary close-modal" data-close="rewardCardModal">Закрыть</button>
+    </div>
+</div>
+
+<div class="coin-rain" id="coinRain"></div>
+<div class="gift-animation" id="giftAnimation"><div class="gift-box" id="giftBox">🎁</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+    (function() {
+        'use strict';
+
+        // ===== ДЕФОЛТНЫЕ ДАННЫЕ =====
+        const DEFAULT_CHILDREN = [
+            { id: 1, name: 'София', avatar: '👧', level: 7, balance: 180, purchasedRewards: [] },
+            { id: 2, name: 'Артём', avatar: '👦', level: 4, balance: 95, purchasedRewards: [] },
+            { id: 3, name: 'Милана', avatar: '👶', level: 2, balance: 40, purchasedRewards: [] },
+        ];
+
+        const DEFAULT_TASKS = [
+            { id: 1, title: 'Убрать игрушки', description: 'Собрать все игрушки в корзину', icon: '🧸', coins: 25, completed: false, childId: 1, isRecurring: false },
+            { id: 2, title: 'Помыть посуду', description: 'Вымыть тарелки и чашки', icon: '🍽️', coins: 30, completed: false, childId: 1, isRecurring: false },
+            { id: 3, title: 'Сделать уроки', description: 'Математика и русский язык', icon: '📚', coins: 40, completed: true, childId: 2, isRecurring: false },
+            { id: 4, title: 'Полить цветы', description: 'Все комнатные растения', icon: '🌱', coins: 15, completed: false, childId: 2, isRecurring: false },
+            { id: 5, title: 'Вынести мусор', description: 'Собрать и вынести пакет', icon: '🗑️', coins: 10, completed: false, childId: 1, isRecurring: false },
+            { id: 6, title: 'Погулять с собакой', description: 'Прогулка 30 минут', icon: '🐕', coins: 20, completed: false, childId: 3, isRecurring: false },
+        ];
+
+        const DEFAULT_REWARDS = [
+            { id: 1, name: 'Поход в кино', description: 'Семейный поход в кинотеатр', icon: '🎬', price: 300, childId: 1 },
+            { id: 2, name: 'Новая игра', description: 'Любая игра в Steam до 500 рублей', icon: '🎮', price: 200, childId: 1 },
+            { id: 3, name: 'Мороженое', description: 'Большое мороженое в кафе', icon: '🍦', price: 80, childId: 2 },
+            { id: 4, name: 'Лишний час планшета', description: 'Плюс 60 минут экранного времени', icon: '📱', price: 100, childId: 2 },
+            { id: 5, name: 'Пицца', description: 'Закажем пиццу на ужин', icon: '🍕', price: 250, childId: 1 },
+            { id: 6, name: 'Игрушка', description: 'Любая игрушка до 1000 рублей', icon: '🧸', price: 400, childId: 3 },
+        ];
+
+        // ===== СОСТОЯНИЕ =====
+        let children = [];
+        let tasks = [];
+        let rewards = [];
+        let nextTaskId = 10;
+        let nextRewardId = 10;
+        let selectedChildId = null;
+        let parentDetailChildId = null;
+        let parentDetailActiveTab = 'tasks';
+
+        // ===== ЗАГРУЗКА / СОХРАНЕНИЕ =====
+        function loadFromStorage() {
+            const saved = localStorage.getItem('homeheroes_data');
+            
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    if (data.children && data.children.length > 0) {
+                        children = data.children;
+                        tasks = data.tasks || [];
+                        rewards = data.rewards || [];
+                        nextTaskId = data.nextTaskId || 10;
+                        nextRewardId = data.nextRewardId || 10;
+                        selectedChildId = data.selectedChildId || null;
+                        return;
+                    }
+                } catch(e) {
+                    console.warn('Ошибка загрузки данных из localStorage');
+                }
+            }
+
+            console.log('Загружаем дефолтные данные');
+            children = JSON.parse(JSON.stringify(DEFAULT_CHILDREN));
+            tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+            rewards = JSON.parse(JSON.stringify(DEFAULT_REWARDS));
+            nextTaskId = 10;
+            nextRewardId = 10;
+            selectedChildId = null;
+            
+            saveToStorage();
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('homeheroes_data', JSON.stringify({
+                children, tasks, rewards, nextTaskId, nextRewardId, selectedChildId
+            }));
+        }
+
+        // ===== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ =====
+        function getChild(id) { return children.find(c => c.id === id); }
+        function getChildTasks(childId) { return tasks.filter(t => t.childId === childId); }
+        function getChildRewards(childId) { return rewards.filter(r => r.childId === childId); }
+        function getChildAvailableRewards(childId) {
+            const child = getChild(childId);
+            if (!child) return [];
+            return getChildRewards(childId).filter(r => !child.purchasedRewards.includes(r.id));
+        }
+        function getChildPurchasedRewards(childId) {
+            const child = getChild(childId);
+            if (!child) return [];
+            return getChildRewards(childId).filter(r => child.purchasedRewards.includes(r.id));
+        }
+
+        // ===== TOAST =====
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        // ===== АНИМАЦИИ =====
+        function playCoinRain() {
+            const container = document.getElementById('coinRain');
+            container.innerHTML = '';
+            container.classList.add('active');
+            const emojis = ['🪙', '⭐', '💎', '✨'];
+            for (let i = 0; i < 35; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'coin';
+                coin.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                coin.style.left = Math.random() * 95 + '%';
+                coin.style.fontSize = (22 + Math.random() * 34) + 'px';
+                coin.style.animationDuration = (0.8 + Math.random() * 1.2) + 's';
+                coin.style.animationDelay = (Math.random() * 0.5) + 's';
+                container.appendChild(coin);
+            }
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === 'suspended') ctx.resume();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 1200;
+                osc.type = 'sine';
+                gain.gain.value = 0.12;
+                osc.start();
+                osc.stop(ctx.currentTime + 0.08);
+                setTimeout(() => {
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.frequency.value = 1600;
+                    osc2.type = 'sine';
+                    gain2.gain.value = 0.08;
+                    osc2.start();
+                    osc2.stop(ctx.currentTime + 0.06);
+                }, 100);
+            } catch(e) { /* no audio */ }
+            setTimeout(() => {
+                container.classList.remove('active');
+                container.innerHTML = '';
+            }, 2000);
+        }
+
+        function playGiftAnimation(callback) {
+            const container = document.getElementById('giftAnimation');
+            const box = document.getElementById('giftBox');
+            container.classList.add('active');
+            box.textContent = '🎁';
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === 'suspended') ctx.resume();
+                [523, 659, 784, 1047].forEach((freq, i) => {
+                    setTimeout(() => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.value = freq;
+                        osc.type = 'sine';
+                        gain.gain.value = 0.1;
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.12);
+                    }, i * 100);
+                });
+            } catch(e) { /* no audio */ }
+            setTimeout(() => { box.textContent = '🎉'; }, 800);
+            setTimeout(() => {
+                container.classList.remove('active');
+                if (callback) callback();
+            }, 1800);
+        }
+
+        // ===== РЕНДЕРИНГ =====
+        function renderProfiles() {
+            const grid = document.getElementById('profileGrid');
+            grid.innerHTML = '';
+            children.forEach(child => {
+                const btn = document.createElement('button');
+                btn.className = `profile-btn${selectedChildId === child.id ? ' active-profile' : ''}`;
+                const taskCount = getChildTasks(child.id).filter(t => !t.completed).length;
+                btn.innerHTML = `
+                    <span class="avatar">${child.avatar}</span>
+                    <div class="name">${child.name}</div>
+                    <div class="level">⭐ Ур. ${child.level}</div>
+                    <div class="balance-small">🪙 ${child.balance} · 📋 ${taskCount}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    selectedChildId = child.id;
+                    saveToStorage();
+                    enterChildMode();
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderChildTasks() {
+            const container = document.getElementById('childTaskList');
+            const empty = document.getElementById('childTaskEmpty');
+            const balanceSpan = document.getElementById('childBalanceTasks');
+            const nameSpan = document.getElementById('childNameTasks');
+
+            if (!selectedChildId) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                empty.textContent = '👆 Выбери профиль на вкладке "Профили"';
+                balanceSpan.textContent = '0';
+                nameSpan.textContent = '📋 Мои задачи';
+                return;
+            }
+
+            const child = getChild(selectedChildId);
+            if (!child) { container.innerHTML = ''; empty.style.display = 'block'; empty.textContent = 'Профиль не найден'; balanceSpan.textContent = '0'; return; }
+
+            nameSpan.textContent = `📋 Задачи ${child.avatar} ${child.name}`;
+            balanceSpan.textContent = child.balance;
+
+            const childTasks = getChildTasks(selectedChildId);
+            const activeTasks = childTasks.filter(t => !t.completed);
+            const completedTasks = childTasks.filter(t => t.completed);
+
+            if (activeTasks.length === 0 && completedTasks.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                empty.textContent = '🎉 Нет задач! Родители ещё не создали.';
+                return;
+            }
+            empty.style.display = 'none';
+
+            let html = '';
+            activeTasks.forEach(task => {
+                html += `
+                    <div class="task-item" style="
+                        background:#fafcfe; border:2px solid #e2e9f0; border-radius:16px;
+                        padding:12px 16px; display:flex; align-items:center; gap:12px;
+                        cursor:pointer; transition:0.2s;
+                    " data-taskid="${task.id}">
+                        <span style="font-size:28px;">${task.icon || '📋'}</span>
+                        <div style="flex:1;">
+                            <div style="font-weight:700; color:#2B4F60; font-size:15px;">${task.title}</div>
+                            <div style="font-size:13px; color:#7f8c8d;">🪙 ${task.coins} ${task.isRecurring ? '· 🔄 Повтор' : ''}</div>
+                        </div>
+                        <span style="color:#FF9F4A; font-weight:700;">→</span>
+                    </div>
+                `;
+            });
+            completedTasks.forEach(task => {
+                html += `
+                    <div style="
+                        background:#f0faf4; border:2px solid #2ecc71; border-radius:16px;
+                        padding:12px 16px; display:flex; align-items:center; gap:12px;
+                        opacity:0.6;
+                    ">
+                        <span style="font-size:28px;">${task.icon || '📋'}</span>
+                        <div style="flex:1;">
+                            <div style="font-weight:700; color:#7f8c8d; font-size:15px; text-decoration:line-through;">${task.title}</div>
+                            <div style="font-size:13px; color:#2ecc71;">✅ Выполнено · +${task.coins} 🪙</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.querySelectorAll('.task-item[data-taskid]').forEach(el => {
+                el.addEventListener('click', function() {
+                    const taskId = parseInt(this.dataset.taskid);
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task && !task.completed) openTaskCard(task);
+                });
+                el.addEventListener('mouseenter', function() {
+                    this.style.borderColor = '#FF9F4A';
+                    this.style.transform = 'translateX(4px)';
+                    this.style.boxShadow = '0 4px 16px rgba(255,159,74,0.15)';
+                });
+                el.addEventListener('mouseleave', function() {
+                    this.style.borderColor = '#e2e9f0';
+                    this.style.transform = 'none';
+                    this.style.boxShadow = 'none';
+                });
+            });
+        }
+
+        function renderChildRewards() {
+            const container = document.getElementById('childRewardGrid');
+            const empty = document.getElementById('childRewardEmpty');
+            const balanceSpan = document.getElementById('childBalanceRewards');
+            const nameSpan = document.getElementById('childNameRewards');
+
+            if (!selectedChildId) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                empty.textContent = '👆 Выбери профиль на вкладке "Профили"';
+                balanceSpan.textContent = '0';
+                nameSpan.textContent = '🎁 Мои награды';
+                return;
+            }
+
+            const child = getChild(selectedChildId);
+            if (!child) { container.innerHTML = ''; empty.style.display = 'block'; empty.textContent = 'Профиль не найден'; balanceSpan.textContent = '0'; return; }
+
+            nameSpan.textContent = `🎁 Награды ${child.avatar} ${child.name}`;
+            balanceSpan.textContent = child.balance;
+
+            const available = getChildAvailableRewards(selectedChildId);
+            const purchased = getChildPurchasedRewards(selectedChildId);
+
+            if (available.length === 0 && purchased.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                empty.textContent = '🎁 Нет наград! Родители ещё не создали.';
+                return;
+            }
+            empty.style.display = 'none';
+
+            let html = '';
+            available.forEach(reward => {
+                const canAfford = child.balance >= reward.price;
+                html += `
+                    <div class="reward-item" style="
+                        background:${canAfford ? '#fafcfe' : '#f5f5f5'};
+                        border:2px solid ${canAfford ? '#e2e9f0' : '#e8e8e8'};
+                        border-radius:16px; padding:14px 10px; text-align:center;
+                        cursor:${canAfford ? 'pointer' : 'default'};
+                        transition:0.2s; opacity:${canAfford ? '1' : '0.5'};
+                    " data-rewardid="${reward.id}" ${!canAfford ? 'style="opacity:0.5;cursor:not-allowed;"' : ''}>
+                        <span style="font-size:36px;display:block;">${reward.icon || '🎁'}</span>
+                        <div style="font-weight:700; font-size:14px; color:#2B4F60;">${reward.name}</div>
+                        <div style="font-size:13px; color:#FF9F4A; font-weight:700;">🪙 ${reward.price}</div>
+                        ${!canAfford ? '<div style="font-size:12px; color:#b0c4d0;">🔒 Не хватает монет</div>' : ''}
+                    </div>
+                `;
+            });
+            purchased.forEach(reward => {
+                html += `
+                    <div style="
+                        background:#f0faf4; border:2px solid #2ecc71; border-radius:16px;
+                        padding:14px 10px; text-align:center; opacity:0.7;
+                    ">
+                        <span style="font-size:36px;display:block;">${reward.icon || '🎁'}</span>
+                        <div style="font-weight:700; font-size:14px; color:#7f8c8d; text-decoration:line-through;">${reward.name}</div>
+                        <div style="font-size:12px; color:#2ecc71; font-weight:700;">✅ Куплено</div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.querySelectorAll('.reward-item[data-rewardid]').forEach(el => {
+                const canAfford = !el.style.opacity || el.style.opacity === '1';
+                if (canAfford) {
+                    el.addEventListener('click', function() {
+                        const rewardId = parseInt(this.dataset.rewardid);
+                        const reward = rewards.find(r => r.id === rewardId);
+                        if (reward && !getChild(selectedChildId).purchasedRewards.includes(reward.id)) {
+                            openRewardCard(reward);
+                        }
+                    });
+                    el.addEventListener('mouseenter', function() {
+                        if (this.style.cursor === 'pointer') {
+                            this.style.borderColor = '#FF9F4A';
+                            this.style.transform = 'translateY(-4px)';
+                            this.style.boxShadow = '0 8px 24px rgba(255,159,74,0.2)';
+                        }
+                    });
+                    el.addEventListener('mouseleave', function() {
+                        this.style.borderColor = '#e2e9f0';
+                        this.style.transform = 'none';
+                        this.style.boxShadow = 'none';
+                    });
+                }
+            });
+        }
+
+        function renderParentChildList() {
+            const container = document.getElementById('parentChildList');
+            container.innerHTML = '';
+            children.forEach(child => {
+                const childTasks = getChildTasks(child.id);
+                const done = childTasks.filter(t => t.completed).length;
+                const total = childTasks.length;
+                const div = document.createElement('div');
+                div.className = 'parent-child-item';
+                div.innerHTML = `
+                    <span class="avatar">${child.avatar}</span>
+                    <div class="info">
+                        <div class="name">${child.name} ⭐ Ур.${child.level}</div>
+                        <div class="details">🪙 ${child.balance} · 📋 ${done}/${total} задач · 🎁 ${child.purchasedRewards.length} наград</div>
+                    </div>
+                    <span style="color:#FF9F4A; font-weight:700;">→</span>
+                `;
+                div.addEventListener('click', () => {
+                    parentDetailChildId = child.id;
+                    parentDetailActiveTab = 'tasks';
+                    showParentChildDetail(child.id);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function showParentChildDetail(childId) {
+            document.getElementById('parentMainView').style.display = 'none';
+            const detailView = document.getElementById('childDetailView');
+            detailView.classList.add('active');
+
+            document.querySelectorAll('#childDetailTabs button').forEach(b => b.classList.remove('active'));
+            document.querySelector('#childDetailTabs button[data-detailtab="tasks"]').classList.add('active');
+            parentDetailActiveTab = 'tasks';
+
+            renderParentChildDetailContent(childId);
+        }
+
+        function renderParentChildDetailContent(childId) {
+            const child = getChild(childId);
+            if (!child) return;
+
+            const container = document.getElementById('childDetailContent');
+            const childTasks = getChildTasks(childId);
+            const activeTasks = childTasks.filter(t => !t.completed);
+            const completedTasks = childTasks.filter(t => t.completed);
+            const availableRewards = getChildAvailableRewards(childId);
+            const purchasedRewards = getChildPurchasedRewards(childId);
+
+            let html = `
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-shrink:0;">
+                    <span style="font-size:48px;">${child.avatar}</span>
+                    <div>
+                        <div style="font-size:20px; font-weight:800; color:#2B4F60;">${child.name}</div>
+                        <div style="font-size:14px; color:#7f8c8d;">⭐ Ур.${child.level} · 🪙 ${child.balance} монет</div>
+                    </div>
+                </div>
+            `;
+
+            if (parentDetailActiveTab === 'tasks') {
+                html += `<div style="font-weight:700; color:#2B4F60; margin:0 0 8px 0; flex-shrink:0;">📋 Задачи (${childTasks.length})</div>`;
+
+                if (activeTasks.length === 0 && completedTasks.length === 0) {
+                    html += `<div style="color:#b0c4d0; font-size:14px; margin-bottom:8px;">Нет задач</div>`;
+                } else {
+                    if (activeTasks.length > 0) {
+                        activeTasks.forEach(task => {
+                            html += `
+                                <div class="child-detail-item">
+                                    <span style="font-size:24px;">${task.icon || '📋'}</span>
+                                    <div class="info">
+                                        <div class="title">${task.title}</div>
+                                        <div class="sub">🪙 ${task.coins} · ${task.isRecurring ? '🔄 Повтор' : 'Разовая'}</div>
+                                    </div>
+                                    <button class="delete-btn" data-taskid="${task.id}" title="Удалить задачу">🗑️</button>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    if (completedTasks.length > 0) {
+                        html += `<div style="font-weight:700; color:#2ecc71; margin:12px 0 8px; flex-shrink:0;">✅ Выполненные</div>`;
+                        completedTasks.forEach(task => {
+                            html += `
+                                <div class="child-detail-item" style="opacity:0.6;">
+                                    <span style="font-size:24px;">${task.icon || '📋'}</span>
+                                    <div class="info">
+                                        <div class="title" style="text-decoration:line-through; color:#7f8c8d;">${task.title}</div>
+                                        <div class="sub">✅ +${task.coins} 🪙</div>
+                                    </div>
+                                    <button class="delete-btn" data-taskid="${task.id}" title="Удалить задачу">🗑️</button>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            } else {
+                html += `<div style="font-weight:700; color:#2B4F60; margin:0 0 8px 0; flex-shrink:0;">🎁 Награды</div>`;
+
+                if (availableRewards.length === 0 && purchasedRewards.length === 0) {
+                    html += `<div style="color:#b0c4d0; font-size:14px; margin-bottom:8px;">Нет наград</div>`;
+                } else {
+                    if (availableRewards.length > 0) {
+                        html += `<div style="font-weight:600; color:#FF9F4A; margin:4px 0 6px; font-size:13px;">Доступные</div>`;
+                        availableRewards.forEach(r => {
+                            html += `
+                                <div class="child-detail-item" style="border-color:#FFD166;">
+                                    <span style="font-size:24px;">${r.icon || '🎁'}</span>
+                                    <div class="info">
+                                        <div class="title">${r.name}</div>
+                                        <div class="sub">🪙 ${r.price} · доступна</div>
+                                    </div>
+                                    <button class="delete-btn" data-rewardid="${r.id}" title="Удалить награду">🗑️</button>
+                                </div>
+                            `;
+                        });
+                    }
+                    if (purchasedRewards.length > 0) {
+                        html += `<div style="font-weight:600; color:#2ecc71; margin:8px 0 6px; font-size:13px;">Купленные</div>`;
+                        purchasedRewards.forEach(r => {
+                            html += `
+                                <div class="child-detail-item" style="border-color:#2ecc71; opacity:0.7;">
+                                    <span style="font-size:24px;">${r.icon || '🎁'}</span>
+                                    <div class="info">
+                                        <div class="title" style="text-decoration:line-through; color:#7f8c8d;">${r.name}</div>
+                                        <div class="sub">✅ Куплена</div>
+                                    </div>
+                                    <button class="delete-btn" data-rewardid="${r.id}" title="Удалить награду">🗑️</button>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+            }
+
+            container.innerHTML = html;
+
+            container.querySelectorAll('.delete-btn[data-taskid]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const taskId = parseInt(this.dataset.taskid);
+                    if (confirm('Удалить эту задачу?')) {
+                        tasks = tasks.filter(t => t.id !== taskId);
+                        saveToStorage();
+                        showToast('🗑️ Задача удалена');
+                        renderParentChildDetailContent(childId);
+                        if (selectedChildId === childId) renderChildTasks();
+                        renderProfiles();
+                        renderParentChildList();
+                    }
+                });
+            });
+
+            container.querySelectorAll('.delete-btn[data-rewardid]').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const rewardId = parseInt(this.dataset.rewardid);
+                    if (confirm('Удалить эту награду?')) {
+                        rewards = rewards.filter(r => r.id !== rewardId);
+                        children.forEach(child => {
+                            child.purchasedRewards = child.purchasedRewards.filter(id => id !== rewardId);
+                        });
+                        saveToStorage();
+                        showToast('🗑️ Награда удалена');
+                        renderParentChildDetailContent(childId);
+                        if (selectedChildId === childId) renderChildRewards();
+                        renderProfiles();
+                        renderParentChildList();
+                    }
+                });
+            });
+        }
+
+        function backToParentList() {
+            document.getElementById('childDetailView').classList.remove('active');
+            document.getElementById('parentMainView').style.display = 'block';
+            parentDetailChildId = null;
+            renderParentChildList();
+        }
+
+        function populateChildSelects() {
+            ['taskChild', 'rewardChild'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                sel.innerHTML = '';
+                children.forEach(child => {
+                    const opt = document.createElement('option');
+                    opt.value = child.id;
+                    opt.textContent = `${child.avatar} ${child.name} (${child.balance} 🪙)`;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        // ===== ВХОД И ВЫХОД ИЗ ДЕТСКОГО РЕЖИМА =====
+        function enterChildMode() {
+            document.getElementById('tabNav').classList.add('visible');
+            document.getElementById('backToProfilesBtn').classList.add('visible');
+            switchTab('tasks');
+            renderChildTasks();
+            renderChildRewards();
+            renderProfiles();
+        }
+
+        function exitChildMode() {
+            selectedChildId = null;
+            saveToStorage();
+            document.getElementById('tabNav').classList.remove('visible');
+            document.getElementById('backToProfilesBtn').classList.remove('visible');
+            switchTab('profile');
+            renderProfiles();
+        }
+
+        // ===== КАРТОЧКИ ЗАДАЧ И НАГРАД =====
+        function openTaskCard(task) {
+            document.getElementById('taskCardIcon').textContent = task.icon || '📋';
+            document.getElementById('taskCardTitle').textContent = task.title;
+            document.getElementById('taskCardDesc').textContent = task.description || 'Нет описания';
+            document.getElementById('taskCardCoins').textContent = '+ ' + task.coins;
+            document.getElementById('taskCardCompleteBtn').dataset.taskid = task.id;
+            document.getElementById('taskCardModal').classList.add('active');
+        }
+
+        function openRewardCard(reward) {
+            document.getElementById('rewardCardIcon').textContent = reward.icon || '🎁';
+            document.getElementById('rewardCardName').textContent = reward.name;
+            document.getElementById('rewardCardDesc').textContent = reward.description || 'Нет описания';
+            document.getElementById('rewardCardPrice').textContent = reward.price;
+            document.getElementById('rewardCardBuyBtn').dataset.rewardid = reward.id;
+            document.getElementById('rewardCardModal').classList.add('active');
+        }
+
+        // ===== ВЫПОЛНЕНИЕ ЗАДАЧИ =====
+        function completeTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task || task.completed) return;
+            const child = getChild(task.childId);
+            if (!child) return;
+
+            task.completed = true;
+            child.balance += task.coins;
+            child.level = Math.floor(child.balance / 50) + 1;
+            saveToStorage();
+            playCoinRain();
+            showToast(`🎉 Молодец! +${task.coins} 🪙`);
+            document.getElementById('taskCardModal').classList.remove('active');
+            renderChildTasks();
+            renderChildRewards();
+            renderProfiles();
+        }
+
+        // ===== ПОКУПКА НАГРАДЫ =====
+        function buyReward(rewardId) {
+            const reward = rewards.find(r => r.id === rewardId);
+            if (!reward) return;
+            const child = getChild(selectedChildId);
+            if (!child) return;
+            if (child.purchasedRewards.includes(reward.id)) return;
+            if (child.balance < reward.price) {
+                showToast('❌ Не хватает монет!');
+                return;
+            }
+
+            child.balance -= reward.price;
+            child.purchasedRewards.push(reward.id);
+            child.level = Math.floor(child.balance / 50) + 1;
+            saveToStorage();
+            document.getElementById('rewardCardModal').classList.remove('active');
+            playGiftAnimation(() => {
+                showToast(`🎉 Ты получил(а) ${reward.icon} ${reward.name}!`);
+                renderChildRewards();
+                renderChildTasks();
+                renderProfiles();
+            });
+        }
+
+        // ===== СОЗДАНИЕ ЗАДАЧИ (родитель) =====
+        function handleTaskFormSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('taskTitle').value.trim();
+            if (!title) { showToast('❌ Введите название задачи'); return; }
+            const childSelect = document.getElementById('taskChild');
+            const selectedChildren = Array.from(childSelect.selectedOptions).map(o => parseInt(o.value));
+            if (selectedChildren.length === 0) { showToast('❌ Выберите хотя бы одного ребёнка'); return; }
+
+            const desc = document.getElementById('taskDesc').value.trim();
+            const type = document.getElementById('taskType').value;
+            const coins = parseInt(document.getElementById('taskCoins').value) || 0;
+
+            selectedChildren.forEach(childId => {
+                tasks.push({
+                    id: nextTaskId++,
+                    title: title,
+                    description: desc || 'Без описания',
+                    icon: '📋',
+                    coins: coins,
+                    completed: false,
+                    childId: childId,
+                    isRecurring: type === 'weekly'
+                });
+            });
+
+            saveToStorage();
+            document.getElementById('taskModal').classList.remove('active');
+            document.getElementById('taskForm').reset();
+            showToast(`✅ Создано ${selectedChildren.length} задач(а)`);
+            if (selectedChildId) { renderChildTasks(); renderChildRewards(); }
+            renderProfiles();
+            if (parentDetailChildId) renderParentChildDetailContent(parentDetailChildId);
+            renderParentChildList();
+        }
+
+        // ===== СОЗДАНИЕ НАГРАДЫ (родитель) =====
+        function handleRewardFormSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('rewardTitle').value.trim();
+            if (!name) { showToast('❌ Введите название награды'); return; }
+            const childSelect = document.getElementById('rewardChild');
+            const selectedChildren = Array.from(childSelect.selectedOptions).map(o => parseInt(o.value));
+            if (selectedChildren.length === 0) { showToast('❌ Выберите хотя бы одного ребёнка'); return; }
+
+            const icon = document.getElementById('rewardIcon').value.trim() || '🎁';
+            const desc = document.getElementById('rewardDesc').value.trim();
+            const price = parseInt(document.getElementById('rewardPrice').value) || 0;
+            if (price < 1) { showToast('❌ Цена должна быть не менее 1'); return; }
+
+            selectedChildren.forEach(childId => {
+                rewards.push({
+                    id: nextRewardId++,
+                    name: name,
+                    description: desc || 'Без описания',
+                    icon: icon,
+                    price: price,
+                    childId: childId
+                });
+            });
+
+            saveToStorage();
+            document.getElementById('rewardModal').classList.remove('active');
+            document.getElementById('rewardForm').reset();
+            showToast(`✅ Создано ${selectedChildren.length} наград(ы)`);
+            if (selectedChildId) { renderChildTasks(); renderChildRewards(); }
+            renderProfiles();
+            if (parentDetailChildId) renderParentChildDetailContent(parentDetailChildId);
+            renderParentChildList();
+        }
+
+        // ===== ДОБАВЛЕНИЕ РЕБЁНКА =====
+        function handleAddChildSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('childName').value.trim();
+            if (!name) { showToast('❌ Введите имя'); return; }
+            const avatar = document.getElementById('childAvatar').value.trim() || '👶';
+            const newChild = {
+                id: children.length > 0 ? Math.max(...children.map(c => c.id)) + 1 : 1,
+                name: name,
+                avatar: avatar,
+                level: 1,
+                balance: 0,
+                purchasedRewards: []
+            };
+            children.push(newChild);
+            saveToStorage();
+            document.getElementById('addChildModal').classList.remove('active');
+            document.getElementById('addChildForm').reset();
+            showToast(`👶 Добавлен ${name}!`);
+            renderProfiles();
+            renderParentChildList();
+            if (parentDetailChildId) renderParentChildDetailContent(parentDetailChildId);
+        }
+
+        // ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК =====
+        function switchTab(tab) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-nav button').forEach(b => b.classList.remove('active'));
+
+            const tabMap = { 'profile': 'screenProfile', 'tasks': 'screenTasks', 'rewards': 'screenRewards' };
+            const screen = document.getElementById(tabMap[tab]);
+            if (screen) screen.classList.add('active');
+
+            document.querySelectorAll('.tab-nav button').forEach(b => {
+                if (b.dataset.tab === tab) b.classList.add('active');
+            });
+
+            if (tab === 'tasks') renderChildTasks();
+            if (tab === 'rewards') renderChildRewards();
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        function init() {
+            loadFromStorage();
+
+            document.querySelectorAll('.tab-nav button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+
+            document.getElementById('backToProfilesBtn').addEventListener('click', exitChildMode);
+
+            document.getElementById('parentModeBtn').addEventListener('click', function() {
+                document.getElementById('parentModal').classList.add('active');
+                document.getElementById('parentMainView').style.display = 'block';
+                document.getElementById('childDetailView').classList.remove('active');
+                parentDetailChildId = null;
+                renderParentChildList();
+                populateChildSelects();
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const modalId = this.dataset.close;
+                    document.getElementById(modalId).classList.remove('active');
+                    if (modalId === 'parentModal') {
+                        document.getElementById('parentMainView').style.display = 'block';
+                        document.getElementById('childDetailView').classList.remove('active');
+                        parentDetailChildId = null;
+                    }
+                    // При закрытии модалки сбрасываем форму (если она есть)
+                    const form = document.querySelector(`#${modalId} form`);
+                    if (form) form.reset();
+                });
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                        if (this.id === 'parentModal') {
+                            document.getElementById('parentMainView').style.display = 'block';
+                            document.getElementById('childDetailView').classList.remove('active');
+                            parentDetailChildId = null;
+                        }
+                        const form = this.querySelector('form');
+                        if (form) form.reset();
+                    }
+                });
+            });
+
+            document.getElementById('backToParentList').addEventListener('click', backToParentList);
+            document.getElementById('parentCloseBtn').addEventListener('click', function() {
+                document.getElementById('parentModal').classList.remove('active');
+                document.getElementById('parentMainView').style.display = 'block';
+                document.getElementById('childDetailView').classList.remove('active');
+                parentDetailChildId = null;
+            });
+
+            document.querySelectorAll('#childDetailTabs button').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#childDetailTabs button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    parentDetailActiveTab = this.dataset.detailtab;
+                    if (parentDetailChildId) {
+                        renderParentChildDetailContent(parentDetailChildId);
+                    }
+                });
+            });
+
+            document.getElementById('parentAddTaskBtn').addEventListener('click', function() {
+                populateChildSelects();
+                document.getElementById('taskModal').classList.add('active');
+            });
+
+            document.getElementById('parentAddRewardBtn').addEventListener('click', function() {
+                populateChildSelects();
+                document.getElementById('rewardModal').classList.add('active');
+            });
+
+            document.getElementById('parentAddChildBtn').addEventListener('click', function() {
+                document.getElementById('addChildModal').classList.add('active');
+            });
+
+            document.getElementById('addChildForm').addEventListener('submit', handleAddChildSubmit);
+            document.getElementById('taskForm').addEventListener('submit', handleTaskFormSubmit);
+            document.getElementById('rewardForm').addEventListener('submit', handleRewardFormSubmit);
+
+            document.getElementById('taskCardCompleteBtn').addEventListener('click', function() {
+                const taskId = parseInt(this.dataset.taskid);
+                if (taskId) completeTask(taskId);
+            });
+
+            document.getElementById('rewardCardBuyBtn').addEventListener('click', function() {
+                const rewardId = parseInt(this.dataset.rewardid);
+                if (rewardId) buyReward(rewardId);
+            });
+
+            document.getElementById('taskType').addEventListener('change', function() {
+                const group = document.getElementById('taskWeekdayGroup');
+                group.style.display = this.value === 'weekly' ? 'block' : 'none';
+            });
+            document.getElementById('taskType').dispatchEvent(new Event('change'));
+
+            renderProfiles();
+
+            if (selectedChildId) {
+                const childExists = children.some(c => c.id === selectedChildId);
+                if (childExists) {
+                    enterChildMode();
+                } else {
+                    selectedChildId = null;
+                    saveToStorage();
+                }
+            }
+
+            if (!selectedChildId) {
+                document.getElementById('tabNav').classList.remove('visible');
+                document.getElementById('backToProfilesBtn').classList.remove('visible');
+                document.getElementById('screenProfile').classList.add('active');
+                document.getElementById('screenTasks').classList.remove('active');
+                document.getElementById('screenRewards').classList.remove('active');
+            }
+
+            console.log('🏠 HomeHeroes запущен!');
+            console.log(`👶 Детей: ${children.length}, 📋 Задач: ${tasks.length}, 🎁 Наград: ${rewards.length}`);
+            console.log('💰 Балансы:');
+            children.forEach(c => console.log(`  ${c.name}: ${c.balance} монет, уровень ${c.level}`));
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    })();
+</script>
+
+</body>
+</html>
